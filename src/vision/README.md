@@ -1,7 +1,7 @@
 # Vision pipeline
 
 The current demonstrable pipeline is implemented in
-[`../testing/testing.py`](../testing/testing.py). It combines camera input,
+[`../testing/testing.py`](../testing/testing_laptop.py). It combines camera input,
 frame preparation, YOLO inference, confidence filtering, scan-window
 non-maximum suppression, visualization, temporal smoothing, and command
 selection.
