@@ -1,15 +1,19 @@
-# Training experiments
+# Training and evaluation
 
-The notebooks in this directory record the project’s dataset preparation,
-training, evaluation, and robot-testing experiments:
+The current dataset-preparation, training, and evaluation workflow is in
+[`test_4_improvement_v3_4_6_bgmix.ipynb`](test_4_improvement_v3_4_6_bgmix.ipynb).
+It prepares sign crops and backgrounds, builds YOLO detection splits, trains a
+YOLOv8n model, and evaluates the synthetic and available real-image sets.
 
-- `test_2_robot.ipynb`
-- `test_2_robot_again.ipynb`
-- `test_4.ipynb`
-- `test_4_improvement.ipynb`
+Review [`../../dataset/README.md`](../../dataset/README.md) for the target
+classes, data sources, annotations, and the project's real-image collections.
+The notebook downloads public datasets with KaggleHub and may require Kaggle
+access on the machine running it.
 
-Install the root dependencies and follow
-[`../../dataset/README.md`](../../dataset/README.md) before running a notebook.
-Record the final notebook, hyperparameters, dataset split, checkpoint, and
-metrics in the project report. The reproducible live inference entry point is
+The default live-inference checkpoint is
+[`../../models/test_4_improvement_v3_4_6_bgmix.pt`](../../models/test_4_improvement_v3_4_6_bgmix.pt).
+Recorded evaluation results are listed in
+[`../../results/README.md`](../../results/README.md).
+
+The live inference entry point is
 [`../testing/testing.py`](../testing/testing.py).

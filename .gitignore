@@ -1,3 +1,5 @@
 models/*
+!models/README.md
 !models/*bgmix.pt
 Project-Submission-Requirements (1).md
+__pycache__/
