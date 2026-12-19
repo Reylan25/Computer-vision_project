@@ -1,67 +1,86 @@
 # Computer Vision Robot
 
-Real-time traffic-sign recognition for a robot/controller. The system captures
-camera frames, recognizes traffic signs with an Ultralytics YOLO model, and
-prints a movement command after a stable prediction. It can be demonstrated
-with a webcam or a phone stream even when the robot is not connected.
+Real-time traffic-sign detection that converts camera frames into stable
+movement-command outputs.
 
 ## Project information
 
 | Item | Details |
 |---|---|
 | Project specialization | Traffic Sign Recognition |
-| Team | Albano, Luis Van Dirk; Borac, John Joshua; Carullo, John Wilbert; Regalado, Roger Jr.; Reyes, Reynaldo Jr.; Sabio, Jacob Angel |
-| Final inference entry point | [`src/testing/testing.py`](src/testing/testing.py) |
-| Default weights | [`models/best.pt`](models/best.pt) |
+| Team members | Albano, Luis Van Dirk; Borac, John Joshua; Carullo, John Wilbert; Regalado, Roger Jr.; Reyes, Reynaldo Jr.; Sabio, Jacob Angel |
+| Inference entry point | [`src/testing/testing.py`](src/testing/testing.py) |
+| Training notebook | [`src/training/test_4_improvement_v3_4_6_bgmix.ipynb`](src/training/test_4_improvement_v3_4_6_bgmix.ipynb) |
+| Default model | [`models/test_4_improvement_v3_4_6_bgmix.pt`](models/test_4_improvement_v3_4_6_bgmix.pt) |
 
-## System overview
+## Project description
 
-The implementation follows **SEE -> DECIDE -> ACT**:
+The application recognizes traffic signs from a live camera stream and maps
+stable detections to command letters. It is organized around the
+**SEE -> DECIDE -> ACT** workflow:
 
-1. **SEE:** Open a webcam or phone stream, rotate the frame when necessary,
-   resize very large frames, and display the live image.
-2. **DECIDE:** Run YOLO detection or classification, discard predictions below
-   the `0.80` confidence threshold, suppress overlapping scan windows, and
-   choose the largest command sign in view.
-3. **ACT:** Require the same sign for four consecutive frames, then print its
-   controller command. A connected robot can use the same command interface.
+1. **SEE:** Read and prepare each frame, including optional rotation and
+   resizing.
+2. **DECIDE:** Use an Ultralytics YOLOv8n detector to identify signs, filter
+   detections by confidence, and select the largest command sign in view.
+3. **ACT:** Require the same sign in four consecutive frames before emitting
+   its mapped command. The default run prints commands as a dry run.
 
-| Sign name | Command |
+## Software and tools
+
+- Python 3.10 or later
+- OpenCV for video input and display
+- Ultralytics YOLO with PyTorch for inference
+- NumPy and Matplotlib for processing and training/evaluation notebooks
+- Jupyter Notebook for dataset preparation and model training
+
+Install the project's Python dependencies from
+[`requirements.txt`](requirements.txt).
+
+## Computer-vision method
+
+The training notebook builds an object-detection dataset by compositing sign
+crops onto background photographs and writing YOLO bounding-box labels. It
+trains a YOLOv8n detector; the live program applies confidence filtering and
+temporal smoothing to reduce unstable command changes.
+
+The default runtime settings are a confidence threshold of `0.60`, inference
+size `320`, and four consecutive matching frames. The command mapping is:
+
+| Detected class | Command |
 |---|---|
 | `stop` | `S` |
-| `no_left_turn` or `turn_left` | `L` |
-| `no_right_turn` or `turn_right` | `R` |
+| `turn_left` | `L` |
+| `turn_right` | `R` |
 | `go_ahead` | `F` |
 | `no_entry` | `N` |
 
-## Hardware and software
+## Dataset overview
 
-**Hardware:** Windows/Linux computer, USB or built-in webcam (or a phone
-camera stream), and the robot/controller for physical actuation.
+The five target classes use the class IDs below in the training labels:
 
-**Software:** Python 3.10+, OpenCV, NumPy, Ultralytics, Matplotlib, and
-PySerial. Exact dependency constraints are in
-[`requirements.txt`](requirements.txt).
+| Class ID | Class |
+|---:|---|
+| 0 | `turn_left` |
+| 1 | `turn_right` |
+| 2 | `stop` |
+| 3 | `go_ahead` |
+| 4 | `no_entry` |
 
-## Repository contents
+The notebook's default generation settings produce 8,000 synthetic images:
+5,600 training, 1,600 validation, and 800 test images, plus 400 additional
+`test_hard` images. Optional real training and validation examples can increase
+the split totals.
 
-```text
-CV_robot/
-├── dataset/          Dataset source, split, class, and access record
-├── demonstration/    Photos, screenshots, videos, and evidence index
-├── models/           Submitted YOLO weights and model notes
-├── results/          Metrics, predictions, and final test evidence
-├── src/
-│   ├── robot/        Hardware command integration notes
-│   ├── testing/      Live camera inference
-│   ├── training/     Training/evaluation notebooks
-│   └── vision/       Vision pipeline notes
-└── requirements.txt
-```
+The project's local real-image collections are documented in
+[`dataset/README.md`](dataset/README.md): 18 `real_neg` training negatives,
+11 `real_sanity` target-sign examples, and 9 held-out `real_test/none`
+examples. That guide also lists the public dataset sources, annotation format,
+preparation workflow, and access details.
 
-## Installation
+## Setup
 
-From the repository root:
+From the repository root, create an environment and install dependencies:
 
 ```powershell
 python -m venv .venv
@@ -70,55 +89,47 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-## Running the final system
+Public training datasets are downloaded by the notebook with `kagglehub`.
+Follow its setup cells and the instructions in
+[`dataset/README.md`](dataset/README.md) before preparing or retraining the
+model.
 
-Run the default model with the default camera:
+## Run the application
+
+Start with the default camera source and model:
 
 ```powershell
 python src\testing\testing.py
 ```
 
-Useful alternatives:
+Choose another camera index, list available camera indexes, or explicitly
+select the tracked model:
 
 ```powershell
 python src\testing\testing.py 1
 python src\testing\testing.py --list
-python src\testing\testing.py --weights models\4th_best.pt
+python src\testing\testing.py --weights models\test_4_improvement_v3_4_6_bgmix.pt
 python src\testing\testing.py --rotate 90
-python src\testing\testing.py "http://192.168.1.23:8080/video"
 ```
 
-The phone and computer must be on the same network for an IP-camera URL.
 Press `q` to quit, `f` to toggle fullscreen, `m` to switch scan/centre mode,
 and `r` to rotate the preview.
 
-## Dataset and training
+## Source, model, and project materials
 
-The training notebooks in [`src/training/`](src/training/) document the
-experiments, preprocessing, training, and evaluation workflow. The dataset
-access record, class list, annotation format, and split counts must be kept in
-[`dataset/README.md`](dataset/README.md). The dataset archive itself is not
-included in this checkout; add an approved link or private instructor access
-before final submission.
+- Live inference: [`src/testing/testing.py`](src/testing/testing.py)
+- Training and evaluation workflow:
+  [`src/training/test_4_improvement_v3_4_6_bgmix.ipynb`](src/training/test_4_improvement_v3_4_6_bgmix.ipynb)
+- Dataset sources and preparation: [`dataset/README.md`](dataset/README.md)
+- Default trained weights:
+  [`models/test_4_improvement_v3_4_6_bgmix.pt`](models/test_4_improvement_v3_4_6_bgmix.pt)
+- Results and test-record guidance: [`results/README.md`](results/README.md)
+- Demonstration-evidence index: [`demonstration/README.md`](demonstration/README.md)
 
-## Model and results
+## Results and demonstration evidence
 
-Model usage and checkpoint roles are documented in
-[`models/README.md`](models/README.md). Final precision, recall, mAP,
-confusion matrix, sample predictions, and Test 1/Test 2 evidence belong in
-[`results/README.md`](results/README.md) and [`results/`](results/).
-
-The required robot photos, screenshots, videos, and SEE -> DECIDE -> ACT
-evidence are indexed in [`demonstration/README.md`](demonstration/README.md).
-No unsupported metrics or demonstration links are claimed by this README;
-they should be added when the final test artifacts are available.
-
-## Reproducibility checklist
-
-- [ ] Dataset source, access method, classes, and train/validation/test counts
-      recorded
-- [ ] Final checkpoint and model task/classes recorded
-- [ ] Evaluation metrics and sample predictions added
-- [ ] Figure-8 line detection/tracking video added for Test 1
-- [ ] Traffic-sign specialization video added for Test 2
-- [ ] Robot photos and complete SEE -> DECIDE -> ACT evidence added
+The repository includes guides for final metrics, sample predictions, and the
+required Test 1 and Test 2 videos. Final measured metrics and demonstration
+artifacts should be added to [`results/`](results/) and
+[`demonstration/`](demonstration/) when available. This README does not claim
+performance values or evidence that is not present in the repository.
