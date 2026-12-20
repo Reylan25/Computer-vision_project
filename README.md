@@ -9,7 +9,7 @@ movement-command outputs.
 |---|---|
 | Project specialization | Traffic Sign Recognition |
 | Team members | Albano, Luis Van Dirk; Borac, John Joshua; Carullo, John Wilbert; Regalado, Roger Jr.; Reyes, Reynaldo Jr.; Sabio, Jacob Angel |
-| Inference entry point | [`src/testing/testing.py`](src/testing/testing.py) |
+| Inference entry point | [`src/testing/testing_laptop.py`](src/testing/testing_laptop.py) |
 | Training notebook | [`src/training/test_4_improvement_v3_4_6_bgmix.ipynb`](src/training/test_4_improvement_v3_4_6_bgmix.ipynb) |
 | Default model | [`models/test_4_improvement_v3_4_6_bgmix.pt`](models/test_4_improvement_v3_4_6_bgmix.pt) |
 
@@ -117,7 +117,7 @@ and `r` to rotate the preview.
 
 ## Source, model, and project materials
 
-- Live inference: [`src/testing/testing.py`](src/testing/testing.py)
+- Live inference: [`src/testing/testing_laptop.py`](src/testing/testing_laptop.py)
 - Training and evaluation workflow:
   [`src/training/test_4_improvement_v3_4_6_bgmix.ipynb`](src/training/test_4_improvement_v3_4_6_bgmix.ipynb)
 - Dataset sources and preparation: [`dataset/README.md`](dataset/README.md)
