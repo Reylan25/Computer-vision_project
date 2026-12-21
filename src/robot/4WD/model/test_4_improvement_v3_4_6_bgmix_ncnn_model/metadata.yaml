@@ -1,0 +1,24 @@
+description: Ultralytics test_4_improvement_v3_4_6_bgmix model trained on /home/marcdextersael/computer_vision/archive/dataset/data.yaml
+author: Ultralytics
+date: "2026-12-17T12:58:40.976917+00:00"
+version: "8.4.244"
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: detect
+head: Detect
+batch: 1
+imgsz:
+- 320
+- 320
+names:
+  0: turn_left
+  1: turn_right
+  2: stop
+  3: go_ahead
+  4: no_entry
+args:
+  quantize: null
+  embed: null
+channels: 3
+end2end: false
